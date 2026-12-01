@@ -106,4 +106,55 @@ public class JPlayerData extends Configuration {
     public String getUsername(UUID uuid) {
         return uuidToUsernameMap.getOrDefault(uuid, null);
     }
+
+    /**
+     * Updates the stored username of a known player without saving.
+     *
+     * @return {@code true} if the player is known and the stored name changed
+     */
+    public boolean renamePlayer(UUID uuid, String oldName, String newName) {
+        HashMap<String, String> data = playerData.get(uuid.toString());
+        if (data == null || newName == null) {
+            return false;
+        }
+
+        String storedName = data.get("username");
+        if (newName.equals(storedName)) {
+            return false;
+        }
+
+        data.put("username", newName);
+        removeUsernameMapping(storedName, uuid);
+        removeUsernameMapping(oldName, uuid);
+        usernameToUUIDMap.put(newName, uuid);
+        usernameToUUIDMap.put(newName.toLowerCase(), uuid);
+        uuidToUsernameMap.put(uuid, newName);
+        return true;
+    }
+
+    /**
+     * Moves the data of {@code oldId} to {@code newId} without saving. The
+     * caller must make sure that {@code newId} is not known.
+     */
+    public void rekeyPlayer(UUID oldId, UUID newId) {
+        HashMap<String, String> data = playerData.remove(oldId.toString());
+        if (data == null) {
+            return;
+        }
+        playerData.put(newId.toString(), data);
+
+        String username = uuidToUsernameMap.remove(oldId);
+        if (username != null) {
+            uuidToUsernameMap.put(newId, username);
+        }
+        usernameToUUIDMap.replaceAll((name, uuid) -> uuid.equals(oldId) ? newId : uuid);
+    }
+
+    private void removeUsernameMapping(String username, UUID uuid) {
+        if (username == null) {
+            return;
+        }
+        usernameToUUIDMap.remove(username, uuid);
+        usernameToUUIDMap.remove(username.toLowerCase(), uuid);
+    }
 }

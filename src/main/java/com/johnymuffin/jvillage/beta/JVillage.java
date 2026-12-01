@@ -197,6 +197,7 @@ public class JVillage extends JavaPlugin implements ClaimManager, Listener {
         }
 
         Bukkit.getPluginManager().registerEvents(this, this);
+        Bukkit.getPluginManager().registerEvents(new ProfileMigrationListener(this), this);
 
 
 //        long startTime = System.currentTimeMillis();

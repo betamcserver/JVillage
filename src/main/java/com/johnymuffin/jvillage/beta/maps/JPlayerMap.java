@@ -29,6 +29,14 @@ public class JPlayerMap {
         return playerMap.get(uuid);
     }
 
+    /**
+     * Removes the cached player, so that it is recreated with up-to-date
+     * village memberships the next time it is requested.
+     */
+    public void removePlayer(UUID uuid) {
+        playerMap.remove(uuid);
+    }
+
 
 //    private Fundamentals getFundamentals() {
 //        return plugin.getFundamentals();

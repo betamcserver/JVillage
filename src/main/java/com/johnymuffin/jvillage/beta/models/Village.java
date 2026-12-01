@@ -217,6 +217,52 @@ public class Village implements ClaimManager {
         return claim;
     }
 
+    /**
+     * Replaces all references to {@code oldId} with {@code newId}: the owner,
+     * members, assistants, invites and claim metadata. Marks the village as
+     * modified if anything changed.
+     *
+     * @return {@code true} if the village referenced {@code oldId}
+     */
+    public boolean replacePlayer(UUID oldId, UUID newId) {
+        boolean changed = false;
+
+        if (oldId.equals(owner)) {
+            owner = newId;
+            changed = true;
+        }
+        changed |= replaceInList(members, oldId, newId);
+        changed |= replaceInList(assistants, oldId, newId);
+        changed |= replaceInList(invited, oldId, newId);
+
+        for (int i = 0; i < claimMetadata.size(); i++) {
+            ChunkClaimSettings settings = claimMetadata.get(i);
+            if (oldId.equals(settings.getClaimedBy())) {
+                claimMetadata.set(i, new ChunkClaimSettings(this, settings.getClaimTime(), newId, settings, settings.getPrice()));
+                changed = true;
+            }
+        }
+
+        if (changed) {
+            modified = true;
+        }
+        return changed;
+    }
+
+    private static boolean replaceInList(List<UUID> list, UUID oldId, UUID newId) {
+        int index = list.indexOf(oldId);
+        if (index == -1) {
+            return false;
+        }
+
+        if (list.contains(newId)) {
+            list.removeIf(oldId::equals);
+        } else {
+            list.replaceAll(uuid -> uuid.equals(oldId) ? newId : uuid);
+        }
+        return true;
+    }
+
     public void addChunkClaimMetadata(ChunkClaimSettings settings) {
         modified = true;
         //Remove old metadata if it exists
